@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTONGS POS System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- PIN Login Modal -->
+    <div id="pinModal" class="pin-modal">
+        <div class="pin-modal-content">
+            <div class="pin-logo">
+                <img src="Intong.png" alt="INTONG'S Logo">
+            </div>
+            <div class="pin-title">INTONG'S POS</div>
+            <div class="pin-subtitle">Enter your 4-digit PIN</div>
+            
+            <div class="pin-display">
+                <div class="pin-dot" id="pinDot1"></div>
+                <div class="pin-dot" id="pinDot2"></div>
+                <div class="pin-dot" id="pinDot3"></div>
+                <div class="pin-dot" id="pinDot4"></div>
+            </div>
+            
+            <div class="pin-keypad">
+                <button class="pin-key" onclick="enterPinDigit('1')">1</button>
+                <button class="pin-key" onclick="enterPinDigit('2')">2</button>
+                <button class="pin-key" onclick="enterPinDigit('3')">3</button>
+                <button class="pin-key" onclick="enterPinDigit('4')">4</button>
+                <button class="pin-key" onclick="enterPinDigit('5')">5</button>
+                <button class="pin-key" onclick="enterPinDigit('6')">6</button>
+                <button class="pin-key" onclick="enterPinDigit('7')">7</button>
+                <button class="pin-key" onclick="enterPinDigit('8')">8</button>
+                <button class="pin-key" onclick="enterPinDigit('9')">9</button>
+                <button class="pin-key special" onclick="clearPin()">✕</button>
+                <button class="pin-key" onclick="enterPinDigit('0')">0</button>
+                <button class="pin-key special" onclick="deletePinDigit()">⌫</button>
+            </div>
+            
+            <div class="pin-error" id="pinError">Invalid PIN. Please try again.</div>
+        </div>
+    </div>
+
+    <div class="pos-container" id="posContainer">
+        <!-- Left Panel - Products -->
+        <div class="products-panel">
+            <div class="header">
+                <div class="header-actions">
+                    <button onclick="toggleSidebar()" class="menu-btn" title="Menu">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="header-content">
+                    <img src="Intong.png" alt="INTONG'S Logo">
+                </div>
+                <div class="header-actions">
+                    <button onclick="logout()" class="logout-btn" title="Logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 0 1 2 2v2h-2V4H4v16h10v-2h2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <input type="text" class="search-bar" placeholder="Search products..." id="searchBar">
+            
+            <div class="categories">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="food">Food</button>
+                <button class="category-btn" data-category="drinks">Drinks</button>
+                <button class="category-btn" data-category="snacks">Snacks</button>
+            </div>
+            
+            <button class="add-product-btn" onclick="openAddProductModal()">+ Add Product</button>
+            
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Right Panel - Cart -->
+        <div class="cart-panel">
+            <div class="cart-header">Current Order</div>
+            
+            <div class="cart-items" id="cartItems">
+                <div class="empty-cart">
+                    Cart is empty<br>
+                    Add items to get started
+                </div>
+            </div>
+            
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₱0.00</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Total:</span>
+                    <span id="total">₱0.00</span>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn" disabled>Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button onclick="toggleSidebar()" class="close-sidebar-btn">×</button>
+        </div>
+        
+        <div class="sidebar-content">
+            <div class="menu-section">
+                <h4>Inventory</h4>
+                <div class="menu-items">
+                    <button class="menu-item" onclick="showInventoryManagement()">
+                        <span>Inventory Management</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h4>Reports</h4>
+                <div class="menu-items">
+                    <button class="menu-item" onclick="showDailySales()">
+                        <span>Daily Sales</span>
+                    </button>
+                    <button class="menu-item" onclick="showWeeklySales()">
+                        <span>Weekly Sales</span>
+                    </button>
+                    <button class="menu-item" onclick="showReceiptsHistory()">
+                        <span>Receipts History</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h4>Settings</h4>
+                <div class="menu-items">
+                    <button class="menu-item" onclick="showChangePinModal()">
+                        <span>Change PIN</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Receipt for printing -->
+    <div id="receipt" class="receipt">
+        <div class="receipt-header">
+            <div class="receipt-title">INTONG's</div>
+            <div>Brgy. Talisay, Sorsogon City</div>
+            <div class="receipt-date" id="receiptDate"></div>
+        </div>
+        
+        <div style="border-bottom: 1px dashed #000; margin: 5px 0;"></div>
+        
+        <div class="receipt-items" id="receiptItems">
+            <!-- Receipt items will be populated by JavaScript -->
+        </div>
+        
+        <div class="receipt-total">
+            <div class="receipt-total-row">
+                <span>Subtotal:</span>
+                <span id="receiptSubtotal">₱0.00</span>
+            </div>
+            <div class="receipt-total-row receipt-grand-total">
+                <span>TOTAL:</span>
+                <span id="receiptTotal">₱0.00</span>
+            </div>
+        </div>
+        
+        <div class="receipt-footer">
+            Thank you for your purchase!<br>
+            Please come again!
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add New Product</div>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productName">Product Name:</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Price (₱):</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category:</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="food">Food</option>
+                        <option value="drinks">Drinks</option>
+                        <option value="snacks">Snacks</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productStock">Stock Quantity:</label>
+                    <input type="number" id="productStock" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Product Image (optional):</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <div id="imagePreview" style="margin-top: 10px; text-align: center;">
+                        <img id="previewImg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; display: none; border: 2px solid #ff8c00;">
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn btn-cancel" onclick="closeAddProductModal()">Cancel</button>
+                    <button type="submit" class="modal-btn btn-save">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Product</div>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label for="editProductName">Product Name:</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductPrice">Price (₱):</label>
+                    <input type="number" id="editProductPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">Category:</label>
+                    <select id="editProductCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="food">Food</option>
+                        <option value="drinks">Drinks</option>
+                        <option value="snacks">Snacks</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProductStock">Stock Quantity:</label>
+                    <input type="number" id="editProductStock" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="editProductImage">Product Image (optional):</label>
+                    <input type="file" id="editProductImage" accept="image/*">
+                    <div id="editImagePreview" style="margin-top: 10px; text-align: center;">
+                        <img id="editPreviewImg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; display: none; border: 2px solid #ff8c00;">
+                        <div id="currentImage" style="margin-top: 5px; font-size: 12px; color: #888;"></div>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn btn-cancel" onclick="closeEditProductModal()">Cancel</button>
+                    <button type="submit" class="modal-btn btn-save">Update Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="alert-modal">
+        <div class="alert-modal-content">
+            <div class="alert-modal-header" id="alertTitle">Message</div>
+            <div class="alert-modal-message" id="alertMessage"></div>
+            <div class="alert-modal-buttons" id="alertButtons">
+                <button class="alert-btn alert-btn-ok" onclick="closeAlertModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="alert-modal">
+        <div class="alert-modal-content">
+            <div class="alert-modal-header" id="confirmTitle">Confirm</div>
+            <div class="alert-modal-message" id="confirmMessage"></div>
+            <div class="alert-modal-buttons">
+                <button class="alert-btn alert-btn-cancel" onclick="closeConfirmModal(false)">Cancel</button>
+                <button class="alert-btn alert-btn-ok" onclick="closeConfirmModal(true)">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Details Modal -->
+    <div id="receiptDetailsModal" class="receipt-details-modal">
+        <div class="receipt-details-content">
+            <div class="receipt-details-header">
+                <div class="receipt-details-title">Receipt Details</div>
+                <div class="receipt-details-id" id="receiptDetailsId"></div>
+            </div>
+            
+            <div class="receipt-details-info" id="receiptDetailsInfo">
+                <!-- Receipt info will be populated here -->
+            </div>
+            
+            <div class="receipt-items-section">
+                <div class="receipt-items-title">Items Purchased</div>
+                <div id="receiptDetailsItems">
+                    <!-- Items will be populated here -->
+                </div>
+            </div>
+            
+            <div class="receipt-totals-section">
+                <div class="receipt-totals-title">Order Summary</div>
+                <div id="receiptDetailsTotals">
+                    <!-- Totals will be populated here -->
+                </div>
+            </div>
+            
+            <div class="receipt-payment-section">
+                <div class="receipt-payment-title">Payment Information</div>
+                <div id="receiptDetailsPayment">
+                    <!-- Payment info will be populated here -->
+                </div>
+            </div>
+            
+            <div class="receipt-details-buttons">
+                <button class="receipt-details-btn btn-close-details" onclick="closeReceiptDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipts History Modal -->
+    <div id="receiptsHistoryModal" class="modal">
+        <div class="modal-content receipts-history-content">
+            <div class="modal-header">Receipts History</div>
+            
+            <div class="receipts-filter">
+                <input type="date" id="filterDate" class="filter-input">
+                <button onclick="filterReceiptsByDate()" class="filter-btn">Filter by Date</button>
+                <button onclick="clearFilter()" class="filter-btn secondary">Show All</button>
+            </div>
+            
+            <div class="receipts-list" id="receiptsList">
+                <!-- Receipts will be populated here -->
+            </div>
+            
+            <div class="receipts-summary" id="receiptsSummary">
+                <!-- Summary will be shown here -->
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn btn-cancel" onclick="closeReceiptsHistoryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Sales Modal -->
+    <div id="dailySalesModal" class="modal">
+        <div class="modal-content daily-sales-content">
+            <div class="daily-sales-header">
+                <div class="daily-sales-date" id="dailySalesDate"></div>
+                <div>Daily Sales Report</div>
+            </div>
+            
+            <div class="daily-sales-summary" id="dailySalesSummary">
+                <!-- Summary stats will be populated here -->
+            </div>
+            
+            <div class="sales-sections">
+                <div class="sales-section">
+                    <div class="sales-section-header">Transaction History</div>
+                    <div class="sales-section-content" id="transactionHistory">
+                        <!-- Transaction list will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="sales-section">
+                    <div class="sales-section-header">Product Sales Breakdown</div>
+                    <div class="sales-section-content" id="productSalesBreakdown">
+                        <!-- Product sales will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn btn-cancel" onclick="closeDailySalesModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Sales Modal -->
+    <div id="weeklySalesModal" class="modal">
+        <div class="modal-content weekly-sales-content">
+            <div class="weekly-sales-header">
+                <div class="weekly-sales-date-range" id="weeklySalesDateRange"></div>
+                <div>Weekly Sales Report</div>
+            </div>
+            
+            <div class="weekly-sales-summary" id="weeklySalesSummary">
+                <!-- Summary stats will be populated here -->
+            </div>
+            
+            <div class="weekly-chart-container">
+                <div class="weekly-chart-title">Daily Sales Trend</div>
+                <div class="chart-canvas">
+                    <canvas id="weeklySalesChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="weekly-sections">
+                <div class="weekly-section">
+                    <div class="weekly-section-header">Daily Breakdown</div>
+                    <div class="weekly-section-content">
+                        <div class="daily-breakdown" id="dailyBreakdown">
+                            <!-- Daily cards will be populated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="weekly-section">
+                    <div class="weekly-section-header">Top Selling Products This Week</div>
+                    <div class="weekly-section-content" id="weeklyTopProducts">
+                        <!-- Top products will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn btn-cancel" onclick="closeWeeklySalesModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Print Modal -->
+    <div id="printModal" class="print-modal">
+        <div class="print-modal-content">
+            <div class="print-modal-header">Print Receipt</div>
+            
+            <div class="print-order-summary">
+                <h3>Order Summary</h3>
+                <div id="printOrderItems">
+                    <!-- Order items will be populated here -->
+                </div>
+                
+                <div class="print-order-total">
+                    <div class="print-total-row">
+                        <span>Subtotal:</span>
+                        <span id="printSubtotal">₱0.00</span>
+                    </div>
+                    <div class="print-total-row print-grand-total">
+                        <span>TOTAL:</span>
+                        <span id="printTotal">₱0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="print-options">
+                <div class="print-option">
+                    <input type="checkbox" id="printCustomerCopy" checked>
+                    <label for="printCustomerCopy">Print Customer Copy</label>
+                </div>
+                <div class="print-option">
+                    <input type="checkbox" id="printMerchantCopy">
+                    <label for="printMerchantCopy">Print Merchant Copy</label>
+                </div>
+                <div class="print-option">
+                    <input type="checkbox" id="openCashDrawer" checked>
+                    <label for="openCashDrawer">Open Cash Drawer</label>
+                </div>
+            </div>
+
+            <div class="print-note">
+                <strong>Note:</strong> Make sure your thermal printer is connected and ready. The receipt will be formatted for 80mm thermal paper.
+            </div>
+
+            <div class="print-modal-buttons">
+                <button class="print-btn btn-print-cancel" onclick="closePrintModal()">Cancel</button>
+                <button class="print-btn btn-print" onclick="confirmPrint()">Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Change Modal -->
+    <div id="pinChangeModal" class="pin-change-modal">
+        <div class="pin-change-content">
+            <div class="pin-change-header">Change PIN</div>
+            
+            <div class="pin-requirements">
+                <strong>PIN Requirements:</strong><br>
+                • Must be exactly 4 digits<br>
+                • Use numbers only (0-9)<br>
+                • Choose a PIN you can remember
+            </div>
+            
+            <form class="pin-change-form" id="pinChangeForm">
+                <div class="pin-input-group">
+                    <label for="currentPin">Current PIN:</label>
+                    <input type="password" 
+                           id="currentPin" 
+                           class="pin-input" 
+                           maxlength="4" 
+                           pattern="[0-9]{4}" 
+                           placeholder="••••"
+                           required>
+                    <div class="pin-error-message" id="currentPinError">Current PIN is incorrect</div>
+                </div>
+                
+                <div class="pin-input-group">
+                    <label for="newPin">New PIN:</label>
+                    <input type="password" 
+                           id="newPin" 
+                           class="pin-input" 
+                           maxlength="4" 
+                           pattern="[0-9]{4}" 
+                           placeholder="••••"
+                           required>
+                    <div class="pin-error-message" id="newPinError">PIN must be exactly 4 digits</div>
+                </div>
+                
+                <div class="pin-input-group">
+                    <label for="confirmPin">Confirm New PIN:</label>
+                    <input type="password" 
+                           id="confirmPin" 
+                           class="pin-input" 
+                           maxlength="4" 
+                           pattern="[0-9]{4}" 
+                           placeholder="••••"
+                           required>
+                    <div class="pin-error-message" id="confirmPinError">PINs do not match</div>
+                    <div class="pin-success-message" id="pinChangeSuccess">PIN changed successfully!</div>
+                </div>
+                
+                <div class="pin-change-buttons">
+                    <button type="button" class="pin-change-btn btn-cancel-pin" onclick="closePinChangeModal()">Cancel</button>
+                    <button type="submit" class="pin-change-btn btn-change-pin" id="changePinBtn">Change PIN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inventory Management Modal -->
+    <div id="inventoryManagementModal" class="modal">
+        <div class="modal-content inventory-management-content">
+            <div class="inventory-header">
+                <h2>Inventory Management</h2>
+            </div>
+            
+            <div class="inventory-summary">
+                <div class="inventory-stats">
+                    <div class="inventory-stat-item">
+                        <div class="inventory-stat-value" id="totalProducts">0</div>
+                        <div class="inventory-stat-label">Total Products</div>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <div class="inventory-stat-value" id="totalInventoryValue">₱0.00</div>
+                        <div class="inventory-stat-label">Total Value</div>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <div class="inventory-stat-value" id="lowStockItems">0</div>
+                        <div class="inventory-stat-label">Low Stock Items</div>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <div class="inventory-stat-value" id="outOfStockItems">0</div>
+                        <div class="inventory-stat-label">Out of Stock</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inventory-controls">
+                <input type="text" class="inventory-search" id="inventorySearch" 
+                       placeholder="Search products by name, category..." 
+                       onkeyup="filterInventory()">
+                
+                <select class="inventory-filter" id="categoryFilter" onchange="filterInventory()">
+                    <option value="">All Categories</option>
+                    <option value="drinks">Drinks</option>
+                    <option value="food">Food</option>
+                    <option value="snacks">Snacks</option>
+                    <option value="others">Others</option>
+                </select>
+
+                <button class="add-inventory-btn" onclick="openInventoryAddModal()">
+                    Add Product
+                </button>
+            </div>
+
+            <div class="inventory-table-container">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th class="product-image-cell">Image</th>
+                            <th class="product-name-cell">Product Name</th>
+                            <th class="product-price-cell">Price</th>
+                            <th class="product-category-cell">Category</th>
+                            <th class="product-stock-cell">Stock</th>
+                            <th class="product-actions-cell">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Inventory items will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeInventoryManagementModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Add/Edit Product Modal -->
+    <div id="inventoryProductModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 id="inventoryProductModalTitle">Add New Product</h3>
+                <span class="close" onclick="closeInventoryProductModal()">&times;</span>
+            </div>
+            
+            <form id="inventoryProductForm" onsubmit="saveInventoryProduct(event)">
+                <div class="form-group">
+                    <label for="inventoryProductName">Product Name *</label>
+                    <input type="text" id="inventoryProductName" name="productName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inventoryProductPrice">Price (₱) *</label>
+                    <input type="number" id="inventoryProductPrice" name="productPrice" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inventoryProductCategory">Category</label>
+                    <select id="inventoryProductCategory" name="productCategory">
+                        <option value="drinks">Drinks</option>
+                        <option value="food">Food</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inventoryProductStock">Stock Quantity</label>
+                    <input type="number" id="inventoryProductStock" name="productStock" min="0" value="0">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" onclick="closeInventoryProductModal()">Cancel</button>
+                    <button type="submit" id="saveInventoryProductBtn">Save Product</button>
+                </div>
+                
+                <input type="hidden" id="editingInventoryProductId" value="">
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
